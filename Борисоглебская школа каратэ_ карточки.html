@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Борисоглебская школа каратэ: карточки</title>
+<meta name="claude:search" content="Борисоглебская школа каратэ: интерактивные карточки для заучивания японских терминов каратэ-до (шотокан) с переводом на русский: команды, стойки, блоки, удары, счёт, части тела. Можно выбирать разделы, переключать направление перевода и перемешивать. Похоже на приложение для флэшкарточек вроде Quizlet.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&family=Noto+Serif:wght@600&display=swap">
+<style>
+:root{--bg:#f6f6f4;--surface:#ffffff;--ink:#1c2030;--muted:#5d6272;--line:#d9dbe1;--red:#b81f2b;--red-ink:#ffffff;--ok:#2d6a4f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161d;--surface:#1e212b;--ink:#eceef3;--muted:#a1a6b6;--line:#33374a;--red:#e04b56;--red-ink:#14161d;--ok:#6cc79b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14161d;--surface:#1e212b;--ink:#eceef3;--muted:#a1a6b6;--line:#33374a;--red:#e04b56;--red-ink:#14161d;--ok:#6cc79b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 32px}
+.school{color:var(--muted);text-align:center;font-size:14px;margin:0 0 6px}
+h1{font:600 clamp(32px,9vw,48px)/1.15 "Noto Serif",Georgia,serif;margin:0 0 8px;text-align:center}
+.sub{color:var(--muted);margin:0 0 20px;font-size:14px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,.card:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.bar button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;font-size:14px}
+.bar button[aria-pressed="true"]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.stage{perspective:1200px}
+.card{position:relative;height:260px;cursor:pointer;transform-style:preserve-3d;transition:transform .45s}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--surface);border:1px solid var(--line);border-left:8px solid var(--red);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 24px;text-align:center;gap:10px}
+.back{transform:rotateY(180deg);border-left-color:var(--ink)}
+.txt{font:600 clamp(28px,8vw,44px)/1.2 "Noto Serif",Georgia,serif;overflow-wrap:anywhere}
+.txt.long{font-size:clamp(20px,5.5vw,26px)}
+.cat{color:var(--muted);font-size:13px}
+.hint{text-align:center;color:var(--muted);font-size:13px;margin:10px 0 14px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts button{border-radius:8px;padding:12px;font-weight:600;border:2px solid var(--ink);background:var(--surface)}
+.acts .yes{background:var(--ink);color:var(--bg)}
+.prog{margin-top:16px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between}
+.res{background:var(--surface);border:1px solid var(--line);border-left:8px solid var(--red);border-radius:6px;padding:24px;text-align:center}
+.res p{margin:0 0 6px}.res .big{font:600 28px "Noto Serif",Georgia,serif}
+.res button{margin:14px 6px 0;border:2px solid var(--ink);border-radius:8px;padding:10px 16px;background:var(--surface);font-weight:600}
+.res .yes{background:var(--ink);color:var(--bg)}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<p class="school">Борисоглебская школа каратэ</p>
+<h1>Термины каратэ-до</h1>
+<p class="sub">Выберите разделы, назовите перевод про себя и переверните карточку.</p>
+<div class="chips" id="chips" role="group" aria-label="Разделы"></div>
+<div class="bar">
+<button id="dir" aria-pressed="false">Японский → русский</button>
+<button id="shuf">Перемешать</button>
+</div>
+<div id="view"></div>
+<div class="prog" aria-live="polite"><span id="p1"></span><span id="p2"></span></div>
+</main>
+<script>
+const D=[
+["Основы",[["До","путь"],["Каратэ","пустая рука"],["Каратэ-до","путь пустой руки"],["Шотокан","«зал сосны и моря»: один из основных стилей каратэ, на эмблеме тигр"],["Додзё (Доджо)","место постижения пути, место занятий"],["Каратэ-ка","человек, занимающийся каратэ"],["Кохай","ученик"],["Сэнсэй","учитель"]]],
+["Части тела",[["Тэ","рука"],["Сэйкэн","кулак, передняя часть"],["Кентос","суставы указательного и среднего пальцев"],["Хидза","колено"],["Какато","пятка"],["Коси (Коши)","подушечка под пальцами стопы"],["Сокуто","ребро стопы"],["Хайсоку","внутреннее ребро стопы"],["Аси (Аши)","нога"]]],
+["Тренировка",[["Рэнсю","тренировка"],["Мокусо","медитация"],["Кихон","базовые упражнения"],["Вадза","техника"],["Ясумэ","расслабляющие упражнения"],["Ката","формальные упражнения (форма)"],["Кумитэ","поединок («встреча рук»)"],["Тори","нападающий"],["Укэ","обороняющийся"]]],
+["Уровни и направления",[["Дан","уровень"],["Дзёдан (Джёдан)","верхний уровень"],["Тюдан (Чудан)","средний уровень"],["Гэдан","нижний уровень"],["Хидари","левый"],["Миги","правый"],["Маэ","движение вперёд"],["Ёко","движение в сторону"],["Усиро (Уширо)","движение назад"],["Ути (Учи)","изнутри"],["Сото","снаружи"]]],
+["Команды",[["Йой","Внимание! Приготовиться!"],["Хадзимэ (Хаджимэ)","Начинайте!"],["Ямэ","Стоп! Закончить!"],["Сэйдза","Сесть!"],["Мокусо","Начать медитацию!"],["Мокусо ямэ","Закончить медитацию!"],["Рэй","Поклон, приветствие!"],["Сёмэн (Шомэн) ни рэй","Поклон главной стене!"],["Сэнсэй ни рэй","Поклон учителю!"],["Отагай ни рэй","Поклон друг другу!"],["Кирицу","Встать! Подняться!"],["Ясумэ","Расслабиться!"],["Ура","Обратно!"],["Тоби","Прыжки!"],["Камаэ","Принять позицию!"],["Камаэтэ","Принять позицию рук!"],["Камаэаси (Камаэаши)","Принять позицию ног!"],["Маватэ","Кругом!"]]],
+["Счёт",[["Ити (Ичи)","1"],["Ни","2"],["Сан","3"],["Си (Чи), Ён","4"],["Го","5"],["Року","6"],["Сити (Шичи)","7"],["Хати (Хачи)","8"],["Ку, Кю","9"],["Дзю (Джю)","10"],["Дзюити (Джюичи)","11"],["Дзюни (Джю ни)","12"],["Нидзю (Ниджю)","20"],["Сандзю (Санджю)","30"],["Иппон","одинарный"],["Нихон","двойной"],["Санбон","тройной"]]],
+["Удары руками",[["Цуки вадза","техника прямых ударов руками"],["Чоку дзуки","прямой удар"],["Гяку дзуки","разноимённый удар"],["Ой дзуки","одноимённый удар с выпадом"],["Рэн дзуки","попеременный, чередующийся удар"]]],
+["Удары ногами",[["Гэри вадза","техника ударов ногами"],["Маэ гэри","удар вперёд"],["Кидзами маэ гэри","удар вперёд передней ногой"],["Маваси (Маваши) гэри","круговой удар"],["Кидзами маваси гэри","круговой удар передней ногой"]]],
+["Стойки",[["Тати (Тачи) вадза","техника стоек"],["Сизэнтай (Шизэнтай)","естественные позиции"],["Зэнкуцу дачи","передняя стойка"],["Киба дачи","позиция всадника"],["Кокуцу дачи","задняя стойка"],["Мусуби дачи","стойка внимания (пятки вместе)"],["Хэйко дачи","стойка параллельных стоп"],["Хэйсоку дачи","стойка закрытых стоп (стопы вместе)"],["Дзюй камаэ (Джюй камаэ)","свободная боевая стойка"]]],
+["Блоки",[["Укэ вадза","техника блоков"],["Агэ укэ","верхний блок"],["Учи укэ","горизонтальный блок изнутри"],["Сото укэ","горизонтальный блок снаружи"],["Гэдан барай","нижний блок"]]]
+];
+const $=id=>document.getElementById(id);
+let sel=new Set(D.map((_,i)=>i)),dir=0,deck=[],i=0,miss=[],known=0;
+
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a}
+function build(rand){deck=[];D.forEach((c,ci)=>{if(sel.has(ci))c[1].forEach(x=>deck.push({a:x[0],b:x[1],cat:c[0]}))});if(rand)shuffle(deck);i=0;miss=[];known=0;render()}
+function chips(){const box=$("chips");box.textContent="";
+ const all=document.createElement("button");all.className="chip";all.textContent="Все разделы";all.setAttribute("aria-pressed",sel.size===D.length);
+ all.onclick=()=>{sel=new Set(D.map((_,k)=>k));chips();build(false)};box.appendChild(all);
+ D.forEach((c,ci)=>{const b=document.createElement("button");b.className="chip";b.textContent=c[0]+" ("+c[1].length+")";b.setAttribute("aria-pressed",sel.has(ci));
+  b.onclick=()=>{if(sel.size===D.length)sel=new Set([ci]);else if(sel.has(ci))sel.delete(ci);else sel.add(ci);chips();build(false)};box.appendChild(b)})}
+function face(cls,t,cat){const f=document.createElement("div");f.className="face "+cls;const x=document.createElement("div");x.className="txt"+(t.length>28?" long":"");x.textContent=t;f.appendChild(x);if(cat){const c=document.createElement("div");c.className="cat";c.textContent=cat;f.appendChild(c)}return f}
+function render(){const v=$("view");v.textContent="";
+ if(!deck.length){v.innerHTML='<div class="res"><p>Выберите хотя бы один раздел.</p></div>';$("p1").textContent="";$("p2").textContent="";return}
+ if(i>=deck.length){const r=document.createElement("div");r.className="res";
+  r.innerHTML='<p class="big"></p><p></p>';r.firstChild.textContent="Знаю: "+known+" из "+(known+miss.length);
+  r.children[1].textContent=miss.length?"Нужно повторить: "+miss.length:"Все карточки пройдены без ошибок.";
+  if(miss.length){const b=document.createElement("button");b.className="yes";b.textContent="Повторить пропущенные";b.onclick=()=>{deck=shuffle(miss);i=0;miss=[];known=0;render()};r.appendChild(b)}
+  const n=document.createElement("button");n.textContent="Начать заново";n.onclick=()=>build(true);r.appendChild(n);v.appendChild(r);
+  $("p1").textContent="Раунд завершён";$("p2").textContent="";return}
+ const c=deck[i],front=dir?c.b:c.a,back=dir?c.a:c.b;
+ const st=document.createElement("div");st.className="stage";
+ const card=document.createElement("div");card.className="card";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Перевернуть карточку");
+ card.appendChild(face("front",front,c.cat));card.appendChild(face("back",back,""));
+ const flip=()=>card.classList.toggle("flip");card.onclick=flip;
+ card.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();flip()}};
+ st.appendChild(card);v.appendChild(st);
+ const h=document.createElement("p");h.className="hint";h.textContent="Нажмите на карточку или пробел, чтобы перевернуть";v.appendChild(h);
+ const a=document.createElement("div");a.className="acts";
+ const m=document.createElement("button");m.textContent="Повторить";m.onclick=()=>{miss.push(c);i++;render()};
+ const y=document.createElement("button");y.className="yes";y.textContent="Знаю";y.onclick=()=>{known++;i++;render()};
+ a.appendChild(m);a.appendChild(y);v.appendChild(a);
+ $("p1").textContent="Карточка "+(i+1)+" из "+deck.length;$("p2").textContent="Знаю: "+known+", повторить: "+miss.length}
+$("dir").onclick=function(){dir=1-dir;this.textContent=dir?"Русский → японский":"Японский → русский";this.setAttribute("aria-pressed",!!dir);render()};
+$("shuf").onclick=()=>build(true);
+chips();build(true);
+</script>
+</body>
+</html>
